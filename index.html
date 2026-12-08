@@ -915,6 +915,7 @@
             <button class="deck-tab active" type="button" role="tab" aria-selected="true"
               data-video="assets/hexapod-video.mp4, assets/hexapod-obstacles.mp4, assets/hexapod-obstacle.mp4"
               data-hud="GAIT_CONTROL: 18-DOF IK"
+              data-repo="https://github.com/sohamsarpotdar2001/Hexapod"
               data-desc="Custom 3D-printed 6-legged platform executing analytical inverse-kinematics tripod and wave gaits with 10 cm vertical step clearance.">
               <span class="tab-id">LEGGED ROBOT</span>
               <strong>Hexapod Robot</strong>
@@ -924,6 +925,7 @@
             <button class="deck-tab" type="button" role="tab" aria-selected="false"
               data-video="assets/drone-swarm.mp4, assets/drone-swarm-close.mp4, assets/drone-swarm-default.mp4"
               data-hud="SWARM_CTRL: ROS 2 + PX4"
+              data-repo="https://github.com/sohamsarpotdar2001/px4-gazebo-swarm-algorithms"
               data-desc="Decentralized multi-UAV coordination and distributed SLAM in ROS 2 and Gazebo for autonomous exploration without a central ground station.">
               <span class="tab-id">AERIAL SWARM</span>
               <strong>Drone Swarm Simulation</strong>
@@ -933,6 +935,7 @@
             <button class="deck-tab" type="button" role="tab" aria-selected="false"
               data-video="assets/turtlebot-video.mp4, assets/turtlebot-hallway.mp4"
               data-hud="NAVIGATION: ROS 2 + LIDAR"
+              data-repo="https://github.com/sohamsarpotdar2001/Autonomous_Exploration"
               data-desc="An autonomous navigation system for the TurtleBot robot to explore an unknown area while avoiding any obstacles and generate a 2D occupancy grid map.">
               <span class="tab-id">GROUND ROBOT</span>
               <strong>Turtlebot Navigation</strong>
@@ -949,6 +952,7 @@
             </div>
             <div class="deck-info">
               <p id="deckDesc">Custom 3D-printed 6-legged platform executing analytical inverse-kinematics tripod and wave gaits with 10 cm vertical step clearance.</p>
+              <a class="link-action" id="deckRepoLink" href="https://github.com/sohamsarpotdar2001" target="_blank" rel="noreferrer">SOURCE REPO ↗</a>
             </div>
           </div>
         </div>
@@ -1884,12 +1888,31 @@
     const deckVideoB = document.getElementById("deckVideoB");
     const deckHudTag = document.getElementById("deckHudTag");
     const deckDesc = document.getElementById("deckDesc");
+    const deckRepoLink = document.getElementById("deckRepoLink");
 
     let videoBuffers = [deckVideoA, deckVideoB];
     let activeBufferIdx = 0;
     let activePlaylist = [];
     let playlistIndex = 0;
     let deckSessionId = 0;
+
+    function syncDeckMeta(tab) {
+      if (deckHudTag) deckHudTag.textContent = tab.dataset.hud || "";
+      if (deckDesc) deckDesc.textContent = tab.dataset.desc || "";
+
+      if (deckRepoLink) {
+        const repoUrl = (tab.dataset.repo || "").trim();
+        if (repoUrl) {
+          deckRepoLink.href = repoUrl;
+          deckRepoLink.style.display = "";
+          deckRepoLink.removeAttribute("aria-disabled");
+        } else {
+          deckRepoLink.removeAttribute("href");
+          deckRepoLink.style.display = "none";
+          deckRepoLink.setAttribute("aria-disabled", "true");
+        }
+      }
+    }
 
     function preloadBuffer(videoEl, src) {
       videoEl.pause();
@@ -2011,9 +2034,8 @@
         tab.classList.add("active");
         tab.setAttribute("aria-selected", "true");
 
+        syncDeckMeta(tab);
         renderDeckMedia(tab);
-        deckHudTag.textContent = tab.dataset.hud;
-        deckDesc.textContent = tab.dataset.desc;
       });
     });
 
@@ -2034,7 +2056,10 @@
     });
 
     const initialTab = document.querySelector(".deck-tab.active");
-    if (initialTab) renderDeckMedia(initialTab);
+    if (initialTab) {
+      syncDeckMeta(initialTab);
+      renderDeckMedia(initialTab);
+    }
 
     const filterBtns = document.querySelectorAll(".f-btn");
     const cards = document.querySelectorAll(".bento-card");
